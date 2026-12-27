@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sujithd639-ui.github.io/ecommerce-store/sitemap.xml
