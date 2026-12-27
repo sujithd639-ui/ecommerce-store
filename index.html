@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eagle - Everything You Need</title>
+  <style>
+    :root { --navy:#10243e; --blue:#0d6efd; --orange:#ff7a00; --paper:#f5f7fa; --ink:#172033; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:var(--paper); }
+    header { background:var(--navy); color:white; padding:18px 5%; }
+    .top { max-width:1180px; margin:auto; display:flex; align-items:center; gap:20px; }
+    .brand { font-size:24px; font-weight:800; white-space:nowrap; }
+    .brand span { color:#ffc33b; }
+    .search { flex:1; display:flex; }
+    .search input { width:100%; border:0; border-radius:7px 0 0 7px; padding:12px 14px; outline:none; }
+    .search button { border:0; border-radius:0 7px 7px 0; background:var(--orange); color:white; padding:0 18px; cursor:pointer; }
+    .cart-button { background:#1d3557; border:1px solid #4b6689; color:white; border-radius:7px; padding:10px 13px; cursor:pointer; white-space:nowrap; }
+    nav { background:white; border-bottom:1px solid #dde3ea; }
+    nav div { max-width:1180px; margin:auto; display:flex; gap:8px; padding:8px 5%; overflow:auto; }
+    nav button { border:0; background:white; color:#38465a; border-radius:20px; padding:8px 13px; cursor:pointer; white-space:nowrap; }
+    nav button.active { background:#e8f1ff; color:var(--blue); font-weight:700; }
+    main { max-width:1180px; margin:auto; padding:24px 5% 50px; }
+    .banner { border-radius:12px; background:linear-gradient(120deg,#0d6efd,#19b5b1); color:white; padding:28px 32px; margin-bottom:22px; }
+    .banner h1 { margin:0 0 6px; font-size:30px; }
+    .banner p { margin:0; opacity:.92; }
+    h2 { font-size:21px; margin:0 0 14px; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+    .product { background:white; border:1px solid #e2e7ec; border-radius:10px; overflow:hidden; transition:.15s; }
+    .product:hover { transform:translateY(-3px); box-shadow:0 8px 22px rgba(31,48,70,.11); }
+    .product-art { height:150px; display:grid; place-items:center; background:#eef4f8; font-size:58px; }
+    .product-info { padding:13px; }
+    .product-category { color:#7b8798; font-size:12px; }
+    .product h3 { margin:5px 0 8px; font-size:15px; min-height:36px; }
+    .price { color:#cf3d32; font-size:18px; font-weight:800; }
+    .add { width:100%; margin-top:10px; border:0; border-radius:6px; background:var(--blue); color:white; padding:10px; cursor:pointer; font-weight:700; }
+    .drawer { position:fixed; right:-390px; top:0; width:390px; max-width:92vw; height:100%; background:white; z-index:20; box-shadow:-8px 0 24px rgba(0,0,0,.16); transition:.25s; display:flex; flex-direction:column; }
+    .drawer.open { right:0; }
+    .drawer-head { display:flex; justify-content:space-between; align-items:center; padding:17px; border-bottom:1px solid #e4e7eb; }
+    .drawer-head h2 { margin:0; }
+    .close { border:0; background:none; font-size:24px; cursor:pointer; }
+    .cart-items { flex:1; overflow:auto; padding:10px 17px; }
+    .cart-row { display:grid; grid-template-columns:42px 1fr auto; gap:10px; align-items:center; border-bottom:1px solid #edf0f3; padding:10px 0; }
+    .cart-icon { width:42px; height:42px; display:grid; place-items:center; background:#eef4f8; border-radius:7px; }
+    .qty { display:flex; gap:7px; align-items:center; margin-top:5px; }
+    .qty button { width:24px; height:24px; border:1px solid #ccd5df; background:white; border-radius:4px; cursor:pointer; }
+    .cart-foot { border-top:1px solid #e4e7eb; padding:17px; }
+    .total { display:flex; justify-content:space-between; font-size:18px; font-weight:800; margin-bottom:12px; }
+    .checkout { width:100%; border:0; border-radius:7px; background:#25d366; color:white; padding:12px; cursor:pointer; font-weight:800; }
+    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.28); z-index:15; }
+    .overlay.open { display:block; }
+    footer { text-align:center; color:#6f7b8b; padding:22px; }
+    @media(max-width:900px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width:650px) {
+      .top { flex-wrap:wrap; }
+      .brand { width:calc(100% - 120px); }
+      .cart-button { margin-left:auto; }
+      .search { order:3; flex-basis:100%; }
+      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .banner { padding:22px; }
+      .banner h1 { font-size:24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">EAGLE <span>STORE</span></div>
+      <form class="search" id="searchForm">
+        <input id="search" type="search" placeholder="Search products..." aria-label="Search products">
+        <button type="submit">Search</button>
+      </form>
+      <button class="cart-button" id="openCart">Cart (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+  <nav><div id="categories"></div></nav>
+
+  <main>
+    <div class="banner">
+      <h1>Shop Everyday Essentials</h1>
+      <p>Mobile accessories, electronics, Arduino kits and more.</p>
+    </div>
+    <h2 id="sectionTitle">All Products</h2>
+    <div class="grid" id="products"></div>
+  </main>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Shopping cart">
+    <div class="drawer-head"><h2>Your Cart</h2><button class="close" id="closeCart" aria-label="Close">&times;</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="total"><span>Total</span><span id="cartTotal">₹0</span></div>
+      <button class="checkout" id="checkout">Order on WhatsApp</button>
+    </div>
+  </aside>
+  <footer>Contact: 9487630462 | sujithd639@gmail.com</footer>
+
+  <script>
+    const products = [
+      { id:1, name:"Fast Charging Cable", category:"Mobile Accessories", price:249, icon:"🔌" },
+      { id:2, name:"Wireless Earbuds", category:"Mobile Accessories", price:999, icon:"🎧" },
+      { id:3, name:"Mobile Power Bank", category:"Mobile Accessories", price:1499, icon:"🔋" },
+      { id:4, name:"Smart Watch", category:"Electronics", price:1799, icon:"⌚" },
+      { id:5, name:"Bluetooth Speaker", category:"Electronics", price:1299, icon:"🔊" },
+      { id:6, name:"USB Computer Keyboard", category:"Electronics", price:699, icon:"⌨️" },
+      { id:7, name:"Arduino UNO Kit", category:"Arduino Kits", price:899, icon:"🤖" },
+      { id:8, name:"ESP32 Development Board", category:"Arduino Kits", price:549, icon:"📟" },
+      { id:9, name:"Sensor Starter Kit", category:"Arduino Kits", price:1199, icon:"🧰" },
+      { id:10, name:"School Bag", category:"Daily Essentials", price:799, icon:"🎒" },
+      { id:11, name:"Water Bottle", category:"Daily Essentials", price:299, icon:"🥤" },
+      { id:12, name:"Notebook Set", category:"Daily Essentials", price:199, icon:"📓" }
+    ];
+    let category = "All";
+    let cart = {};
+
+    const categories = ["All", ...new Set(products.map(p => p.category))];
+    document.getElementById("categories").innerHTML = categories.map(c =>
+      `<button class="${c === "All" ? "active" : ""}" data-category="${c}">${c}</button>`).join("");
+
+    function render() {
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const filtered = products.filter(p =>
+        (category === "All" || p.category === category) &&
+        (!query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)));
+      document.getElementById("sectionTitle").textContent = category === "All" ? "All Products" : category;
+      document.getElementById("products").innerHTML = filtered.map(p => `
+        <article class="product">
+          <div class="product-art">${p.icon}</div>
+          <div class="product-info">
+            <div class="product-category">${p.category}</div>
+            <h3>${p.name}</h3>
+            <div class="price">₹${p.price.toLocaleString("en-IN")}</div>
+            <button class="add" data-add="${p.id}">Add to Cart</button>
+          </div>
+        </article>`).join("") || `<p>No products found.</p>`;
+    }
+
+    function renderCart() {
+      const items = Object.values(cart);
+      const count = items.reduce((sum, item) => sum + item.qty, 0);
+      const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = `₹${total.toLocaleString("en-IN")}`;
+      document.getElementById("cartItems").innerHTML = items.length ? items.map(item => `
+        <div class="cart-row">
+          <div class="cart-icon">${item.icon}</div>
+          <div><strong>${item.name}</strong><div class="qty">
+            <button data-minus="${item.id}" aria-label="Decrease">-</button>
+            <span>${item.qty}</span>
+            <button data-plus="${item.id}" aria-label="Increase">+</button>
+          </div></div>
+          <strong>₹${(item.price * item.qty).toLocaleString("en-IN")}</strong>
+        </div>`).join("") : "<p>Your cart is empty.</p>";
+    }
+
+    document.getElementById("categories").addEventListener("click", event => {
+      if (!event.target.dataset.category) return;
+      category = event.target.dataset.category;
+      document.querySelectorAll("#categories button").forEach(b => b.classList.remove("active"));
+      event.target.classList.add("active");
+      render();
+    });
+    document.getElementById("searchForm").addEventListener("submit", event => { event.preventDefault(); });
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("products").addEventListener("click", event => {
+      if (!event.target.dataset.add) return;
+      const product = products.find(p => p.id === Number(event.target.dataset.add));
+      cart[product.id] = cart[product.id] ? {...cart[product.id], qty:cart[product.id].qty + 1} : {...product, qty:1};
+      renderCart();
+      openCart();
+    });
+    function openCart() {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("overlay").classList.add("open");
+    }
+    function closeCart() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("overlay").classList.remove("open");
+    }
+    document.getElementById("openCart").addEventListener("click", openCart);
+    document.getElementById("closeCart").addEventListener("click", closeCart);
+    document.getElementById("overlay").addEventListener("click", closeCart);
+    document.getElementById("cartItems").addEventListener("click", event => {
+      if (event.target.dataset.plus) {
+        const id = Number(event.target.dataset.plus);
+        cart[id].qty++;
+      } else if (event.target.dataset.minus) {
+        const id = Number(event.target.dataset.minus);
+        cart[id].qty--;
+        if (cart[id].qty <= 0) delete cart[id];
+      } else return;
+      renderCart();
+    });
+    document.getElementById("checkout").addEventListener("click", () => {
+      const items = Object.values(cart);
+      if (!items.length) { alert("Your cart is empty."); return; }
+      const lines = items.map(i => `${i.name} x ${i.qty} - ₹${i.price * i.qty}`);
+      const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const message = `Hello, I want to order:\n\n${lines.join("\n")}\n\nTotal: ₹${total}`;
+      window.open(`https://wa.me/919487630462?text=${encodeURIComponent(message)}`, "_blank");
+    });
+    render();
+    renderCart();
+  </script>
+</body>
+</html>
